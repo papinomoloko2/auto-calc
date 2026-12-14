@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Онлайн-калькулятор детейлинга</title>
+  <meta name="description" content="Рассчитайте точную стоимость полировки, керамики, оклейки плёнкой PPF и химчистки за 30 секунд." />
+  <meta name="theme-color" content="#090b0f" />
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="app">
+    <!-- Demo Banner (hidden in production mode via ?demo=0 or exported client build) -->
+    <div id="demoRibbon" class="demo-ribbon hidden">
+      <span>⚡ Демо-версия калькулятора для <strong id="demoStudioLabel">студии</strong>. Цены ориентировочные — подстроим ваш прайс и Telegram за 1 день.</span>
+    </div>
+
+    <!-- Hero -->
+    <header class="hero">
+      <div class="hero-top">
+        <span class="brand-pill">
+          <span class="brand-dot"></span>
+          <span id="brandName">APEX DETAILING</span>
+        </span>
+        <span class="city-badge">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          <span id="studioCity">Москва</span>
+        </span>
+      </div>
+      <h1>Узнайте стоимость детейлинга <span>за 30 секунд</span></h1>
+      <p class="hero-sub">Выберите класс автомобиля и нужные услуги — калькулятор сразу покажет смету, сроки работы и скидку на комплекс.</p>
+
+      <div class="gift-strip">
+        <div class="gift-icon">★</div>
+        <div id="giftText">Антидождь лобового стекла в подарок при записи сегодня</div>
+      </div>
+    </header>
+
+    <!-- Step 1: Car Class -->
+    <section class="section">
+      <div class="section-head">
+        <h2 class="section-title"><span class="step-num">1</span> Класс автомобиля</h2>
+        <span class="section-hint">Влияет на площадь работ</span>
+      </div>
+      <div id="carGrid" class="car-grid"></div>
+      <div class="model-input-wrap">
+        <input id="carModelInput" class="text-input" type="text" placeholder="Марка и модель (необязательно, например: BMW X5, Toyota Camry, Geely Monjaro)" />
+      </div>
+    </section>
+
+    <!-- Step 2: Ready Bundles -->
+    <section class="section">
+      <div class="section-head">
+        <h2 class="section-title"><span class="step-num">2</span> Популярные комплексы</h2>
+        <span class="section-hint">Выбор в 1 клик</span>
+      </div>
+      <div id="bundlesRow" class="bundles-row"></div>
+    </section>
+
+    <!-- Step 3: Custom Services -->
+    <section class="section">
+      <div class="section-head">
+        <h2 class="section-title"><span class="step-num">3</span> Или соберите свой набор услуг</h2>
+        <span class="section-hint">От 2 услуг — скидка 10%</span>
+      </div>
+      <div id="servicesList" class="services-list"></div>
+    </section>
+
+    <footer class="footer-info">
+      <span id="footerAddress"></span>
+      <a id="footerPhone" href="#"></a>
+    </footer>
+  </main>
+
+  <!-- Sticky Bottom Bar -->
+  <div class="sticky-bar">
+    <div class="sticky-inner">
+      <div class="summary-meta">
+        <div id="summaryLabel" class="summary-label">Выберите услуги</div>
+        <div id="summaryTotal" class="summary-total">0 ₽</div>
+      </div>
+      <button id="openBookingBtn" class="btn-primary" type="button">Записаться →</button>
+    </div>
+  </div>
+
+  <!-- Booking Modal -->
+  <div id="bookingModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div id="bookingFormView">
+        <div class="modal-head">
+          <h2>Зафиксировать расчёт</h2>
+          <button id="closeModalBtn" class="close-btn" type="button" aria-label="Закрыть">×</button>
+        </div>
+
+        <div id="orderPreview" class="order-preview"></div>
+
+        <form id="bookingForm">
+          <div class="form-group">
+            <label for="clientName">Ваше имя</label>
+            <input id="clientName" class="text-input" type="text" required placeholder="Например, Алексей" />
+          </div>
+          <div class="form-group">
+            <label for="clientPhone">Телефон или Telegram</label>
+            <input id="clientPhone" class="text-input" type="text" required placeholder="+7 (999) 123-45-67 или @username" />
+          </div>
+          <div class="form-group">
+            <label for="clientDate">Удобный день (необязательно)</label>
+            <input id="clientDate" class="text-input" type="text" placeholder="Например, в эту субботу утром" />
+          </div>
+
+          <div class="modal-actions">
+            <button id="submitLeadBtn" class="btn-primary" type="submit">Зафиксировать расчёт и бонус</button>
+          </div>
+        </form>
+      </div>
+
+      <div id="bookingSuccessView" class="success-box" style="display:none;">
+        <div class="success-icon">✓</div>
+        <h2 style="font-size:20px;margin-bottom:6px;">Расчёт готов!</h2>
+        <p style="font-size:13.5px;color:var(--text-muted);">Отправьте готовую заявку мастеру в 1 клик, чтобы закрепить цену и бонус:</p>
+
+        <div id="leadMsgPreview" class="lead-msg-box"></div>
+
+        <div class="modal-actions">
+          <a id="sendWaBtn" class="btn-primary" target="_blank" rel="noopener" style="text-decoration:none;">Отправить в WhatsApp →</a>
+          <a id="sendTgBtn" class="btn-primary" target="_blank" rel="noopener" style="text-decoration:none;background:#2AABEE;color:#fff;">Отправить в Telegram →</a>
+          <button id="closeSuccessBtn" class="btn-secondary" type="button">Вернуться к калькулятору</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="presets.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
